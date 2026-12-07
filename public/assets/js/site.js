@@ -340,8 +340,26 @@
   }
 
   /* ---------- Estimate form ---------- */
+  function setRole(form, role) {
+    var sel = $('[name="role"]', form);
+    if (sel && role && $('option[value="' + role + '"]', sel)) sel.value = role;
+  }
+  $$("[data-apply-role]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var form = $('form[data-estimate-form] [name="role"]');
+      if (!form) return;
+      e.preventDefault();
+      setRole(form.form, a.getAttribute("data-apply-role"));
+      var target = $("#apply");
+      if (target) target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      history.replaceState(null, "", "?role=" + encodeURIComponent(a.getAttribute("data-apply-role")) + "#apply");
+      setTimeout(function () { var n = $('[name="name"]', form.form); if (n) n.focus({ preventScroll: true }); }, 400);
+    });
+  });
+
   function prefill(form) {
     var q = new URLSearchParams(location.search);
+    setRole(form, q.get("role"));
     var size = q.get("size");
     var sizeSelect = $('[name="projectSize"]', form);
     if (sizeSelect && size && $('option[value="' + size + '"]', sizeSelect)) sizeSelect.value = size;
@@ -382,7 +400,9 @@
     var first = null;
     $$("[required]", form).forEach(function (f) {
       var msg = "";
+      if (f.type === "url" && f.value.trim() && !/^https?:\/\//i.test(f.value.trim())) f.value = "https://" + f.value.trim();
       if (f.type === "checkbox" && !f.checked) msg = "Please confirm to continue.";
+      else if (f.type === "url" && f.value.trim() && !/^https?:\/\/[^\s.]+\.[^\s]{2,}$/i.test(f.value.trim())) msg = "Please enter a full link, like linkedin.com/in/yourname.";
       else if (f.type !== "checkbox" && !f.value.trim()) msg = "This field is required.";
       else if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.value.trim())) msg = "Please enter a valid email address.";
       setError(f, msg);
@@ -434,18 +454,25 @@
         var h = document.createElement("p");
         h.innerHTML = "<strong>Thanks — your request is in.</strong>";
         var p = document.createElement("p");
-        p.textContent = "We reply within 2 business days with next steps or questions about your project. A copy of your request is on its way to " + (data.email || "your inbox") + ".";
+        p.textContent = form.getAttribute("data-success") ||
+          ("We reply within 2 business days with next steps or questions about your project. A copy of your request is on its way to " + (data.email || "your inbox") + ".");
         status.appendChild(h); status.appendChild(p);
         status.hidden = false;
         status.focus();
       }).catch(function () {
         var to = form.getAttribute("data-fallback-email");
-        var subject = encodeURIComponent("Estimate request from " + (data.name || "website"));
-        var body = encodeURIComponent(
-          "Name: " + (data.name || "") + "\nEmail: " + (data.email || "") + "\nCompany: " + (data.company || "") +
-          "\nProject size: " + (data.projectSize || "") + "\nBudget: " + (data.budget || "") + "\nTimeline: " + (data.timeline || "") +
-          "\nEquity option: " + (data.equityInterest ? "Yes" : "No") + "\n\nWhat we want to build:\n" + (data.message || "")
-        );
+        var isCareers = data.kind === "careers";
+        var subject = encodeURIComponent((isCareers ? "Job application from " : "Estimate request from ") + (data.name || "website"));
+        var lines = [];
+        $$("input, select, textarea", form).forEach(function (el) {
+          if (!el.name || el.type === "hidden" || el.name === "website" || el.name === "consent" || el.name === "message") return;
+          var label = el.closest(".field") && $("label", el.closest(".field"));
+          var name = label ? label.textContent.replace(/\*|\(optional\)/g, "").trim() : el.name;
+          var value = el.type === "checkbox" ? (el.checked ? "Yes" : "No") : (el.tagName === "SELECT" && el.selectedIndex > 0 ? el.options[el.selectedIndex].text : el.value);
+          if (el.type === "checkbox" && !label) name = "Equity option";
+          lines.push(name + ": " + (value || ""));
+        });
+        var body = encodeURIComponent(lines.join("\n") + "\n\n" + (data.message || ""));
         status.className = "form-status is-error";
         status.innerHTML = "";
         var p = document.createElement("p");

@@ -267,6 +267,40 @@ def form_html(variant):
     <div class="form-status" data-form-status tabindex="-1" role="status" hidden></div>"""
 
 
+ROLES = [
+    ("fullstack", "Senior Full-Stack Engineer"),
+    ("ai", "AI Engineer (LLM applications)"),
+    ("design", "Product Designer (UX/UI)"),
+    ("pm", "Technical Project Manager"),
+    ("general", "General application"),
+]
+
+
+def careers_form_html():
+    role_opts = '<option value="">Choose a role</option>' + "".join(
+        f'<option value="{k}">{esc(v)}</option>' for k, v in ROLES)
+    return f"""<form class="form" data-estimate-form novalidate data-fallback-email="{SITE['email']}" data-fallback-phone="{SITE['phone']}"
+      data-success="Thanks for applying. We read every application and reply within 5 business days. A copy of your application is on its way to your inbox.">
+      <input type="hidden" name="kind" value="careers">
+      <div class="form-row form-row-2">
+        <div class="field"><label for="f-name">Full name<span class="req" aria-hidden="true">*</span></label><input id="f-name" name="name" type="text" autocomplete="name" maxlength="120" required></div>
+        <div class="field"><label for="f-email">Email<span class="req" aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="field"><label for="f-role">Role<span class="req" aria-hidden="true">*</span></label><select id="f-role" name="role" required>{role_opts}</select></div>
+        <div class="field"><label for="f-location">City and state <span class="opt">(optional)</span></label><input id="f-location" name="location" type="text" autocomplete="address-level2" maxlength="120" placeholder="e.g. Albany, NY"></div>
+      </div>
+      <div class="field"><label for="f-link">LinkedIn, portfolio or résumé link<span class="req" aria-hidden="true">*</span></label><input id="f-link" name="link" type="url" inputmode="url" maxlength="300" required placeholder="https://"></div>
+      <div class="field"><label for="f-message">Tell us about work you're proud of<span class="req" aria-hidden="true">*</span></label><textarea id="f-message" name="message" rows="4" maxlength="5000" required placeholder="A project you shipped, what you did on it, and what you'd want to work on here."></textarea></div>
+      <div class="field check-wrap"><label class="check"><input id="f-consent" type="checkbox" name="consent" required><span>I agree that Altivora may use these details to review my application, as described in the <a href="/privacy#applicants">Privacy Policy</a>.<span class="req" aria-hidden="true">*</span></span></label></div>
+      <div class="hp-field" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <input type="hidden" name="startedAt" value="">
+      <div><button type="submit" class="btn btn-primary">Send application {icon("arrow")}</button></div>
+      <p class="fine mb-0">We reply to every application within 5 business days.</p>
+    </form>
+    <div class="form-status" data-form-status tabindex="-1" role="status" hidden></div>"""
+
+
 def sizes_table():
     rows = ""
     for k, v in S["sizes"].items():
@@ -334,7 +368,7 @@ TOKENS = {
     "hireCost": lambda a: usd(S["fullTimeHireCost"]),
     "icon": lambda a: icon(a),
     "calc": lambda a: calc_html(a),
-    "form": lambda a: form_html(a),
+    "form": lambda a: careers_form_html() if a == "careers" else form_html(a),
     "sizes_table": lambda a: sizes_table(),
     "rate_card": lambda a: rate_card(),
     "service_cards": lambda a: service_cards(),
@@ -425,7 +459,7 @@ def header_html(active):
   </div>
 </header>
 <div id="mobile-nav" class="mobile-nav" hidden>
-  <nav aria-label="Mobile"><ul><li><a href="/">Home {icon("arrow")}</a></li>{mobile_items}<li><a href="/contact">Contact {icon("arrow")}</a></li></ul></nav>
+  <nav aria-label="Mobile"><ul><li><a href="/">Home {icon("arrow")}</a></li>{mobile_items}<li><a href="/careers"{cur if active == "careers" else ""}>Careers {icon("arrow")}</a></li><li><a href="/contact">Contact {icon("arrow")}</a></li></ul></nav>
   <a class="btn btn-primary btn-block" href="/contact" data-track="Mobile menu CTA">{CTA_LABEL}</a>
   <p class="mobile-nav-contact">Prefer to talk? <a href="tel:{SITE['phone_href']}">{SITE['phone']}</a><br><a href="mailto:{SITE['email']}">{SITE['email']}</a></p>
 </div>"""
@@ -448,7 +482,7 @@ def cta_band(title, text):
 
 def footer_html():
     svc = "".join(f'<li><a href="/services/{s["slug"]}">{esc(s["name"])}</a></li>' for s in SERVICES)
-    pages = "".join(f'<li><a href="{h}">{l}</a></li>' for _, l, h in NAV) + '<li><a href="/contact">Contact</a></li>'
+    pages = "".join(f'<li><a href="{h}">{l}</a></li>' for _, l, h in NAV) + '<li><a href="/careers">Careers</a></li><li><a href="/contact">Contact</a></li>'
     return f"""<footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
