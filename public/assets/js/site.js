@@ -462,7 +462,7 @@
       }).catch(function () {
         var to = form.getAttribute("data-fallback-email");
         var isCareers = data.kind === "careers";
-        var subject = encodeURIComponent((isCareers ? "Job application from " : "Estimate request from ") + (data.name || "website"));
+        var subject = encodeURIComponent((form.getAttribute("data-mail-subject") ? form.getAttribute("data-mail-subject") + " from " : isCareers ? "Job application from " : "Estimate request from ") + (data.name || "website"));
         var lines = [];
         $$("input, select, textarea", form).forEach(function (el) {
           if (!el.name || el.type === "hidden" || el.name === "website" || el.name === "consent" || el.name === "message") return;

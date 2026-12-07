@@ -13,15 +13,9 @@
 const TO_DEFAULT = "deijay@altivoratechnologies.org";
 const FROM_DEFAULT = "Altivora Technologies <onboarding@resend.dev>";
 
-const LIMITS = { name: 120, email: 200, company: 160, message: 5000, projectSize: 40, budget: 60, timeline: 60, calculator: 400, page: 120, role: 40, location: 120, link: 500, kind: 20 };
+const LIMITS = { name: 120, email: 200, company: 160, message: 5000, projectSize: 40, budget: 60, timeline: 60, calculator: 400, page: 120, role: 40, location: 120, link: 500, kind: 20, hours: 40 };
 const SIZE_LABELS = { mvp: "Small MVP", mid: "Mid-size SaaS", enterprise: "Enterprise platform", "not-sure": "Not sure yet" };
-const ROLE_LABELS = {
-  fullstack: "Senior Full-Stack Engineer",
-  ai: "AI Engineer (LLM applications)",
-  design: "Product Designer (UX/UI)",
-  pm: "Technical Project Manager",
-  general: "General application",
-};
+const ROLE_LABELS = { "ai-trainer": "AI Trainer" };
 
 function clean(value, max) {
   if (typeof value !== "string") return "";
@@ -95,6 +89,7 @@ module.exports = async function handler(req, res) {
     role: clean(body.role, LIMITS.role),
     location: clean(body.location, LIMITS.location),
     link: clean(body.link, LIMITS.link),
+    hours: clean(body.hours, LIMITS.hours),
     equityInterest: body.equityInterest === true,
     consent: body.consent === true,
   };
@@ -107,7 +102,9 @@ module.exports = async function handler(req, res) {
   const isCareers = data.kind === "careers";
   if (isCareers) {
     if (!ROLE_LABELS[data.role]) errors.role = "required";
-    if (!/^https?:\/\/[^\s]+\.[^\s]+$/i.test(data.link)) errors.link = "invalid";
+    if (!data.hours) errors.hours = "required";
+    if (!data.location) errors.location = "required";
+    if (data.link && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(data.link)) errors.link = "invalid";
   }
   if (Object.keys(errors).length) return res.status(422).json({ error: "validation", fields: errors });
 
@@ -127,8 +124,9 @@ module.exports = async function handler(req, res) {
     ["Name", data.name],
     ["Email", data.email],
     ["Role", roleLabel],
-    ["Location", data.location || "—"],
-    ["Portfolio / LinkedIn", data.link],
+    ["Weekly availability", data.hours],
+    ["Location", data.location],
+    ["LinkedIn / résumé", data.link || "—"],
     ["Submitted from", data.page || "—"],
     ["Submitted at (UTC)", submittedAt],
   ] : [
@@ -144,7 +142,7 @@ module.exports = async function handler(req, res) {
     ["Submitted at (UTC)", submittedAt],
   ];
 
-  const messageLabel = isCareers ? "About their work" : "What they want to build";
+  const messageLabel = isCareers ? "About the applicant" : "What they want to build";
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#0b1628;line-height:1.5">
       <h2 style="margin:0 0 16px">${isCareers ? "New job application" : "New estimate request"}</h2>
@@ -173,9 +171,7 @@ module.exports = async function handler(req, res) {
   }
 
   // Confirmation copy to the visitor (best effort; never blocks success).
-  const what = isCareers
-    ? (data.role === "general" ? "application" : `application for the ${roleLabel} role`)
-    : "estimate request";
+  const what = isCareers ? `application for the ${roleLabel} role` : "estimate request";
   const replyWithin = isCareers ? "5 business days" : "2 business days";
   const confirmText =
     `Hi ${data.name},\n\nThanks for contacting Altivora Technologies. We received your ${what} and will reply within ${replyWithin}.\n\n` +
@@ -187,7 +183,7 @@ module.exports = async function handler(req, res) {
       <p>Thanks for contacting Altivora Technologies. We received your ${escapeHtml(what)} and will reply within <strong>${replyWithin}</strong>.</p>
       <p style="margin-top:24px;color:#5b6b82">A copy of what you sent:</p>
       <table cellpadding="4" style="border-collapse:collapse;font-size:14px">
-        ${rows.slice(0, isCareers ? 5 : 7).map(([k, v]) => `<tr><td style="color:#5b6b82;padding-right:16px">${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`).join("")}
+        ${rows.slice(0, isCareers ? 6 : 7).map(([k, v]) => `<tr><td style="color:#5b6b82;padding-right:16px">${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`).join("")}
       </table>
       <p style="white-space:pre-wrap;font-size:14px;background:#f6f8fb;padding:12px;border-radius:8px">${escapeHtml(data.message)}</p>
       <p>If anything changes, just reply to this email.</p>
