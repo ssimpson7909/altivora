@@ -399,7 +399,7 @@
   var RESUME_EXT = /\.(pdf|docx?)$/i;
   function fileError(f) {
     var file = f.files && f.files[0];
-    if (!file) return "Please upload your résumé.";
+    if (!file) return "Please upload your resume.";
     if (!RESUME_EXT.test(file.name)) return "Please upload a PDF, DOC or DOCX file.";
     var max = Number(f.getAttribute("data-max-bytes")) || 3145728;
     if (file.size > max) return "This file is " + formatBytes(file.size) + ". Please upload a file up to " + formatBytes(max) + ".";
@@ -450,7 +450,7 @@
     return !first;
   }
 
-  /* ---------- File upload (résumé) ---------- */
+  /* ---------- File upload (resume) ---------- */
   $$("[data-dropzone]").forEach(function (zone) {
     var input = $("input[type=file]", zone);
     var empty = $("[data-dropzone-empty]", zone);
@@ -567,7 +567,7 @@
         var done = {};
         $$("input, select, textarea", form).forEach(function (el) {
           if (!el.name || done[el.name] || el.type === "hidden" || el.name === "website" || el.name === "consent" || el.name === "message") return;
-          if (el.type === "file") { done[el.name] = true; lines.push("Résumé: attached to this email"); return; }
+          if (el.type === "file") { done[el.name] = true; lines.push("Resume: attached to this email"); return; }
           var wrap = el.closest(".field");
           var legend = wrap && $("legend", wrap);
           var label = legend || (wrap && $("label", wrap));
@@ -593,7 +593,7 @@
         a.href = "mailto:" + to + "?subject=" + subject + "&body=" + body;
         a.textContent = "send them by email";
         p.appendChild(a);
-        p.appendChild(document.createTextNode((file ? " (please attach your résumé)" : "") + " or call " + (form.getAttribute("data-fallback-phone") || "us") + "."));
+        p.appendChild(document.createTextNode((file ? " (please attach your resume)" : "") + " or call " + (form.getAttribute("data-fallback-phone") || "us") + "."));
         status.appendChild(p);
         status.hidden = false;
         status.focus();

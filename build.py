@@ -319,9 +319,9 @@ def careers_form_html():
       </div>
 
       <div class="form-section">
-        <h3 class="form-section-title"><span>2</span> Résumé</h3>
+        <h3 class="form-section-title"><span>2</span> Resume</h3>
         <div class="field">
-          <span class="label" id="f-resume-label">Résumé or CV{req}</span>
+          <span class="label" id="f-resume-label">Resume or CV{req}</span>
           <div class="dropzone" data-dropzone>
             <input id="f-resume" class="dropzone-input" name="resume" type="file" required aria-labelledby="f-resume-label" aria-describedby="f-resume-hint"
               accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-max-bytes="3145728">
@@ -360,7 +360,7 @@ def careers_form_html():
         <div class="field"><label for="f-message">Anything else you'd like us to know? <span class="opt">(optional)</span></label><textarea id="f-message" name="message" rows="4" maxlength="3000" placeholder="For example, relevant experience with AI tools, data labeling, editing or teaching."></textarea></div>
       </div>
 
-      <div class="field check-wrap"><label class="check"><input id="f-consent" type="checkbox" name="consent" required><span>I confirm the information I've provided is accurate, and I agree that Altivora may use it and my résumé to review my application, as described in the <a href="/privacy#applicants">Privacy Policy</a>.<span class="req" aria-hidden="true">*</span></span></label></div>
+      <div class="field check-wrap"><label class="check"><input id="f-consent" type="checkbox" name="consent" required><span>I confirm the information I've provided is accurate, and I agree that Altivora may use it and my resume to review my application, as described in the <a href="/privacy#applicants">Privacy Policy</a>.<span class="req" aria-hidden="true">*</span></span></label></div>
       <div class="hp-field" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
       <input type="hidden" name="startedAt" value="">
       <div><button type="submit" class="btn btn-primary">Submit application {icon("arrow")}</button></div>

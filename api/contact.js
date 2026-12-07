@@ -9,7 +9,7 @@
  *
  * No dependencies: uses the fetch() built into Vercel's Node.js runtime.
  *
- * Job applications may include a résumé (PDF, DOC or DOCX, up to 3 MB) sent as base64 in the JSON body.
+ * Job applications may include a resume (PDF, DOC or DOCX, up to 3 MB) sent as base64 in the JSON body.
  * It is checked here and attached to the notification email; it is never stored on the server.
  */
 
@@ -44,7 +44,7 @@ function yesNo(v) {
   return v === "Yes" || v === "No" ? v : "";
 }
 
-// Returns { attachment } for a valid résumé, { error } otherwise.
+// Returns { attachment } for a valid resume, { error } otherwise.
 function checkResume(body) {
   const name = clean(body.resumeName, LIMITS.resumeName).replace(/[\\/:*?"<>|]/g, "_");
   const b64 = typeof body.resumeData === "string" ? body.resumeData.replace(/\s/g, "") : "";
@@ -176,7 +176,7 @@ module.exports = async function handler(req, res) {
     ["Role", roleLabel],
     ["Location", data.location],
     ["LinkedIn", data.link || "—"],
-    ["Résumé", resume && resume.attachment ? `${resume.attachment.filename} (${formatBytes(resume.size)}, attached)` : "—"],
+    ["Resume", resume && resume.attachment ? `${resume.attachment.filename} (${formatBytes(resume.size)}, attached)` : "—"],
     ["Weekly availability", data.hours],
     ["Earliest start", data.startDate],
     ["Education", data.education],
