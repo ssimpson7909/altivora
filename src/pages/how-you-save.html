@@ -1,0 +1,76 @@
+<!--{
+  "title": "How You Save: The Arithmetic Behind Our Prices | Altivora Technologies",
+  "description": "Test the saving yourself: a calculator comparing typical U.S. agency rates with Altivora, the eight conditions under which you save, and when you won't save much.",
+  "path": "/how-you-save",
+  "nav": "save",
+  "crumbs": [["How You Save", "/how-you-save"]],
+  "hero": {
+    "eyebrow": "How you save",
+    "h1": "How Altivora saves you money, with real arithmetic",
+    "lead": "Two things lower your cost: a rate about {{rateDiscount}} below typical U.S. agencies, and fewer billed hours thanks to AI-assisted development. Try it with your own numbers, then read exactly when the saving applies and when it doesn't.",
+    "buttons": false
+  },
+  "cta_title": "Want the exact number for your project?",
+  "cta_text": "Send us a few lines about what you want to build. Your written estimate shows the same breakdown, with your real scope."
+}-->
+<section class="section anchor-target" id="calculator">
+  <div class="container split split-aside">
+    <div>
+      {{calc:full}}
+    </div>
+    <div class="stack">
+      <span class="eyebrow">How the number is calculated</span>
+      <h2>Lower rate × fewer hours</h2>
+      <p>Saving = (agency hours × agency rate) − (Altivora hours × Altivora rate).</p>
+      <p>With the defaults, that's {{agencyRate}}/hr compared with {{altivoraRate}}/hr, and Altivora billing {{hourFactor}}× the hours. A {{rateDiscount}} lower rate on {{hourReduction}} fewer hours gives a combined saving of about {{combined}}.</p>
+      <div class="note">{{icon:info}}<div><p><strong>Your own quote:</strong> enter it and we compare against that instead of the benchmark. If your quote is already lower than ours, we'll say so and suggest a conversation about scope, not a made-up saving.</p></div></div>
+      <div class="note">{{icon:shield}}<div><p><strong>Privacy:</strong> the calculator runs in your browser. Nothing you type is stored or sent unless you submit the estimate form.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt section-line">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Worked examples</span>
+      <h2>The defaults, checked by hand</h2>
+      <p>The same arithmetic the calculator uses, for each project size.</p>
+    </div>
+    {{sizes_table}}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Eight conditions</span>
+      <h2>When you save, and by how much</h2>
+      <p>Each condition says who it applies to, with a worked, illustrative example. Conditions 1 and 2 stack (a lower rate on fewer hours). For startups, conditions 4 and 7 can combine. We don't add all eight into one headline number.</p>
+    </div>
+    {{condition_cards}}
+  </div>
+</section>
+
+<section class="section section-alt section-line">
+  <div class="container split">
+    <div class="callout anchor-target" id="when-not">
+      <h2>When you won't save much</h2>
+      <p>We'd rather tell you now than surprise you later. Savings shrink or disappear when:</p>
+      <ul class="dash-list">
+        <li><strong>Requirements change often after the build starts.</strong> Change requests are billed, so frequent changes add hours.</li>
+        <li><strong>The project is very small</strong> (under about 40 hours), where a rate difference is only a few hundred dollars.</li>
+        <li><strong>The build is heavily regulated</strong>, as in healthcare or finance. Compliance work adds hours that AI tools don't remove.</li>
+        <li><strong>Feedback is slow.</strong> When decisions wait, delays add hours.</li>
+        <li><strong>You choose the equity option.</strong> It lowers upfront cash, but it isn't a saving: it moves cost to later and gives up ownership.</li>
+      </ul>
+    </div>
+    <div class="anchor-target" id="rate-basis">
+      <span class="eyebrow">Our rate basis</span>
+      <h2>Where the {{agencyRate}}/hr comparison comes from</h2>
+      <p>The {{agencyRate}}/hr benchmark is <strong>our own estimate</strong> of a typical blended hourly rate for U.S.-based custom-software agencies, as of {{rateBasisDate}}.</p>
+      <p>Published U.S. agency rates vary widely by firm size, city and specialty. We use a mid-range figure, not the highest rates we could find, so the comparison isn't inflated.</p>
+      <p>The {{hourReduction}} hour reduction reflects how much repeatable work (tests, documentation, standard screens and integrations) AI-assisted development can speed up. It varies by project. Your written estimate states the hours we actually expect.</p>
+      <p class="fine">All examples on this page are illustrative scenarios, not results from client projects. We'll publish real case studies once we have client permission.</p>
+    </div>
+  </div>
+</section>

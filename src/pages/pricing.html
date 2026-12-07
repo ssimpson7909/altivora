@@ -1,0 +1,189 @@
+<!--{
+  "title": "Pricing & Engagement Models | Altivora Technologies",
+  "description": "Clear pricing whichever way you pay: fixed price, capped time and materials, dedicated team, paid discovery sprint, or part-equity for qualified startups. See our rate card and sample project prices.",
+  "path": "/pricing",
+  "nav": "pricing",
+  "crumbs": [["Pricing", "/pricing"]],
+  "hero": {
+    "eyebrow": "Pricing",
+    "h1": "Clear pricing, whichever way you pay",
+    "lead": "Five ways to work with us, a published rate card, and sample project prices. One rule applies to all of them: no work is billed that you didn't approve in writing.",
+    "buttons": false
+  }
+}-->
+<section class="section">
+  <div class="container">
+    <div class="card card-soft">
+      <h2 class="h3">Which model fits me? Answer three questions.</h2>
+      <form class="helper mt-2" data-model-helper>
+        <fieldset>
+          <legend>1. How clear is your scope?</legend>
+          <div class="choice">
+            <label><input type="radio" name="q-scope" value="yes"><span>Clear: I know what I need</span></label>
+            <label><input type="radio" name="q-scope" value="some"><span>Mostly clear, but it may shift</span></label>
+            <label><input type="radio" name="q-scope" value="no"><span>It's still an idea</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>2. How long do you need help?</legend>
+          <div class="choice">
+            <label><input type="radio" name="q-length" value="project"><span>One project, then done</span></label>
+            <label><input type="radio" name="q-length" value="ongoing"><span>Ongoing, 3+ months</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>3. Is upfront cash a constraint?</legend>
+          <div class="choice">
+            <label><input type="radio" name="q-cash" value="no"><span>No, we have budget</span></label>
+            <label><input type="radio" name="q-cash" value="startup"><span>Yes, we're an early-stage startup</span></label>
+          </div>
+        </fieldset>
+      </form>
+      <div class="helper-result" data-helper-result aria-live="polite" hidden></div>
+    </div>
+
+    <div class="grid grid-3 mt-3">
+      <article class="card model-card anchor-target" id="model-fixed" data-model="fixed">
+        <span class="tag tag-teal match-badge">Suggested for you</span>
+        <span class="tag">Clear scope</span>
+        <h3>Fixed price</h3>
+        <p>One agreed price for one defined deliverable.</p>
+        <dl>
+          <div><dt>How billing works</dt><dd>Milestone payments, for example 30% / 40% / 30%.</dd></div>
+          <div><dt>Your risk</dt><dd>Low on cost. Scope changes are quoted separately.</dd></div>
+          <div><dt>Conditions</dt><dd>Written scope with acceptance criteria. Usually follows a paid discovery step.</dd></div>
+        </dl>
+      </article>
+      <article class="card model-card anchor-target" id="model-capped" data-model="capped">
+        <span class="tag tag-teal match-badge">Suggested for you</span>
+        <span class="tag">Scope may shift</span>
+        <h3>Capped time and materials</h3>
+        <p>Pay for hours used, never above an agreed ceiling.</p>
+        <dl>
+          <div><dt>How billing works</dt><dd>Hourly billing up to the cap.</dd></div>
+          <div><dt>Your risk</dt><dd>Low. The cap can't be exceeded without your approval.</dd></div>
+          <div><dt>Conditions</dt><dd>Weekly hour reports, and a joint cap review when 70% is used.</dd></div>
+        </dl>
+      </article>
+      <article class="card model-card anchor-target" id="model-team" data-model="team">
+        <span class="tag tag-teal match-badge">Suggested for you</span>
+        <span class="tag">Ongoing work</span>
+        <h3>Dedicated team</h3>
+        <p>Engineers working on your product month to month.</p>
+        <dl>
+          <div><dt>How billing works</dt><dd>A monthly fee per engineer.</dd></div>
+          <div><dt>Your risk</dt><dd>Medium. You pay for time, with full visibility of the work.</dd></div>
+          <div><dt>Conditions</dt><dd>Minimum 3 months, then 30 days' notice.</dd></div>
+        </dl>
+      </article>
+      <article class="card model-card anchor-target" id="model-discovery" data-model="discovery">
+        <span class="tag tag-teal match-badge">Suggested for you</span>
+        <span class="tag">Unclear idea</span>
+        <h3>Paid discovery sprint</h3>
+        <p>1–2 weeks to turn an idea into a written scope and a fixed estimate.</p>
+        <dl>
+          <div><dt>How billing works</dt><dd>A small fixed fee.</dd></div>
+          <div><dt>Your risk</dt><dd>Very low. You keep the scope document.</dd></div>
+          <div><dt>Conditions</dt><dd>The fee is credited toward the build if you go ahead.</dd></div>
+        </dl>
+      </article>
+      <article class="card model-card anchor-target" id="model-equity" data-model="equity">
+        <span class="tag tag-teal match-badge">Suggested for you</span>
+        <span class="tag">Qualified startups</span>
+        <h3>Part-equity</h3>
+        <p>Pay 50–70% in cash and 30–50% of the fee in equity.</p>
+        <dl>
+          <div><dt>How billing works</dt><dd>Cash by milestone. Equity issued as milestones are delivered.</dd></div>
+          <div><dt>Your risk</dt><dd>You give up some ownership in exchange for cash flow.</dd></div>
+          <div><dt>Conditions</dt><dd>Qualification criteria and a written agreement. <a href="/for-startups">See details</a>.</dd></div>
+        </dl>
+      </article>
+      <div class="card card-dark">
+        <h3>Not sure?</h3>
+        <p>Book a free 30-minute consultation. We'll recommend a model and explain why.</p>
+        <a class="btn btn-primary mt-1" href="/contact">{{cta}} {{icon:arrow}}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt section-line">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Rate card</span>
+      <h2>Hourly rates by role</h2>
+      <p>Shown beside our estimate of typical U.S. agency rates, so you can see the difference directly.</p>
+    </div>
+    {{rate_card}}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Sample prices</span>
+      <h2>What typical projects cost</h2>
+      <p>Illustrative ranges. Your written estimate gives a fixed price or cap for your exact scope.</p>
+    </div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th scope="col">Project</th><th scope="col">Typical timeline</th><th scope="col">Altivora price range</th><th scope="col">What moves the price</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Automation pilot</th><td data-label="Timeline" class="num">3–5 weeks</td><td data-label="Price range" class="num hl">$15,000–$30,000</td><td data-label="What moves it">Number of systems to connect</td></tr>
+        <tr><th scope="row">Small MVP</th><td data-label="Timeline" class="num">8–12 weeks</td><td data-label="Price range" class="num hl">$35,000–$50,000</td><td data-label="What moves it">Number of core features, design depth</td></tr>
+        <tr><th scope="row">Mid-size SaaS</th><td data-label="Timeline" class="num">4–6 months</td><td data-label="Price range" class="num hl">$90,000–$130,000</td><td data-label="What moves it">Billing, roles, integrations</td></tr>
+        <tr><th scope="row">Enterprise platform</th><td data-label="Timeline" class="num">9–15 months</td><td data-label="Price range" class="num hl">$250,000+</td><td data-label="What moves it">Security review, scale, compliance</td></tr>
+      </tbody>
+      <caption>Illustrative ranges, not quotes. Every range includes project management, documentation and handover.</caption>
+    </table></div>
+  </div>
+</section>
+
+<section class="section section-alt section-line">
+  <div class="container grid grid-2">
+    <div class="card">
+      <span class="icon-badge">{{icon:check}}</span>
+      <h3>Included in every price</h3>
+      <ul class="check-list">
+        <li>Project manager and a named lead engineer</li>
+        <li>Code and IP ownership transferred to you on payment</li>
+        <li>Documentation written as we build</li>
+        <li>Testing, deployment and a handover session</li>
+        <li>A warranty period for defects after launch (set in your contract)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="icon-badge">{{icon:dollar}}</span>
+      <h3>Costs extra (always quoted first)</h3>
+      <ul class="dash-list">
+        <li>Changes in scope you request after the estimate is approved</li>
+        <li>Third-party fees: hosting, software licences, AI model usage</li>
+        <li>Ongoing support and improvements after the warranty period</li>
+        <li>Formal compliance audits or certifications</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">Payment terms</span>
+      <h2>How payment and changes work</h2>
+      <div class="note note-amber mt-2">{{icon:shield}}<p><strong>Our payment rule:</strong> no work is billed that you didn't approve in writing.</p></div>
+      <ul class="check-list mt-2">
+        <li><strong>Fixed price:</strong> paid by milestone, for example 30% at kickoff, 40% at a mid-project milestone and 30% at acceptance.</li>
+        <li><strong>Capped and team models:</strong> invoiced monthly with an hours report.</li>
+        <li><strong>Discovery sprint:</strong> paid upfront, then credited toward the build if you go ahead.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="mt-3">The change-request process</h3>
+      <ol class="steps">
+        <li><h3>Written</h3><p>You or we describe the change in writing.</p></li>
+        <li><h3>Priced</h3><p>We estimate its effect on cost and timeline.</p></li>
+        <li><h3>Approved</h3><p>Work starts only after you approve in writing.</p></li>
+        <li><h3>Tracked</h3><p>Approved changes appear on the next status note and invoice.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>

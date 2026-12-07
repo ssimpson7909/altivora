@@ -1,0 +1,39 @@
+<!--{
+  "title": "Get a Free Estimate | Contact Altivora Technologies",
+  "description": "Tell us what you want to build and get a free written estimate with the savings breakdown within 2 business days. Or call (315) 531-0570.",
+  "path": "/contact",
+  "nav": "contact",
+  "crumbs": [["Contact", "/contact"]],
+  "cta": false,
+  "hero": {
+    "eyebrow": "Free estimate",
+    "h1": "Tell us what you want to build",
+    "lead": "A few lines is enough. Within 2 business days you'll get a reply with questions or a written estimate showing the savings line by line.",
+    "buttons": false
+  }
+}-->
+<section class="section anchor-target" id="estimate">
+  <div class="container split split-aside">
+    <div class="form-card">
+      <h2 class="h3">Get a free estimate</h2>
+      {{form:contact}}
+    </div>
+    <aside class="stack">
+      <div class="card card-soft">
+        <h2 class="h3">Other ways to reach us</h2>
+        <ul class="contact-list mt-2">
+          <li><span class="icon-badge">{{icon:mail}}</span><span><span class="k">Email</span><a href="mailto:{{site:email}}">{{site:email}}</a></span></li>
+          <li><span class="icon-badge">{{icon:phone}}</span><span><span class="k">Phone</span><a href="tel:+13155310570">{{site:phone}}</a></span></li>
+          <li><span class="icon-badge">{{icon:pin}}</span><span><span class="k">Mailing address</span><span class="v">{{site:legal_name}}<br>{{address}}<br>USA</span></span></li>
+        </ul>
+      </div>
+      <div class="card card-soft">
+        <span class="icon-badge">{{icon:calendar}}</span>
+        <h3>Prefer a 30-minute call?</h3>
+        <p>Email or call to pick a time. We work U.S. Eastern Time hours, and you'll get a written summary of the call within 48 hours.</p>
+        <a class="link-arrow" href="mailto:{{site:email}}?subject=Book%20a%2030-minute%20call">Request a call {{icon:arrow}}</a>
+      </div>
+      <div class="note">{{icon:lock}}<p>Need an NDA first? Say so in your message and we'll send a mutual NDA before you share any details.</p></div>
+    </aside>
+  </div>
+</section>
