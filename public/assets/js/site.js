@@ -396,20 +396,102 @@
     }
   }
 
+  var RESUME_EXT = /\.(pdf|docx?)$/i;
+  function fileError(f) {
+    var file = f.files && f.files[0];
+    if (!file) return "Please upload your résumé.";
+    if (!RESUME_EXT.test(file.name)) return "Please upload a PDF, DOC or DOCX file.";
+    var max = Number(f.getAttribute("data-max-bytes")) || 3145728;
+    if (file.size > max) return "This file is " + formatBytes(file.size) + ". Please upload a file up to " + formatBytes(max) + ".";
+    if (file.size === 0) return "This file appears to be empty.";
+    return "";
+  }
+  function formatBytes(n) {
+    return n >= 1048576 ? (n / 1048576).toFixed(1).replace(/\.0$/, "") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+  }
+
   function validate(form) {
     var first = null;
+    var seenRadio = {};
     $$("[required]", form).forEach(function (f) {
       var msg = "";
+      if (f.type === "radio") {
+        if (seenRadio[f.name]) return;
+        seenRadio[f.name] = true;
+        var group = $$('input[type="radio"][name="' + f.name + '"]', form);
+        if (!group.some(function (r) { return r.checked; })) msg = "Please choose an answer.";
+        setError(group[0], msg);
+        if (msg && !first) first = group[0];
+        return;
+      }
+      if (f.type === "file") {
+        msg = fileError(f);
+        setError(f, msg);
+        if (msg && !first) first = f;
+        return;
+      }
       if (f.type === "url" && f.value.trim() && !/^https?:\/\//i.test(f.value.trim())) f.value = "https://" + f.value.trim();
       if (f.type === "checkbox" && !f.checked) msg = "Please confirm to continue.";
       else if (f.type === "url" && f.value.trim() && !/^https?:\/\/[^\s.]+\.[^\s]{2,}$/i.test(f.value.trim())) msg = "Please enter a full link, like linkedin.com/in/yourname.";
       else if (f.type !== "checkbox" && !f.value.trim()) msg = "This field is required.";
       else if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.value.trim())) msg = "Please enter a valid email address.";
+      else if (f.type === "tel" && f.value.replace(/\D/g, "").length < 10) msg = "Please enter a phone number with area code.";
+      setError(f, msg);
+      if (msg && !first) first = f;
+    });
+    $$('input[type="url"]:not([required])', form).forEach(function (f) {
+      var v = f.value.trim();
+      if (v && !/^https?:\/\//i.test(v)) { v = "https://" + v; f.value = v; }
+      var msg = v && !/^https?:\/\/[^\s.]+\.[^\s]{2,}$/i.test(v) ? "Please enter a full link, like linkedin.com/in/yourname." : "";
       setError(f, msg);
       if (msg && !first) first = f;
     });
     if (first) first.focus();
     return !first;
+  }
+
+  /* ---------- File upload (résumé) ---------- */
+  $$("[data-dropzone]").forEach(function (zone) {
+    var input = $("input[type=file]", zone);
+    var empty = $("[data-dropzone-empty]", zone);
+    var filled = $("[data-dropzone-file]", zone);
+    function render() {
+      var file = input.files && input.files[0];
+      var msg = file ? fileError(input) : "";
+      if (file && !msg) {
+        $("[data-dropzone-name]", zone).textContent = file.name;
+        $("[data-dropzone-size]", zone).textContent = formatBytes(file.size);
+        empty.hidden = true; filled.hidden = false;
+      } else {
+        if (file) input.value = "";
+        empty.hidden = false; filled.hidden = true;
+      }
+      if (msg || input.getAttribute("aria-invalid") === "true") setError(input, msg);
+    }
+    input.addEventListener("change", render);
+    $("[data-dropzone-remove]", zone).addEventListener("click", function () {
+      input.value = ""; render(); input.focus();
+    });
+    ["dragenter", "dragover"].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("is-over"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove("is-over"); });
+    });
+    zone.addEventListener("drop", function (e) {
+      if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+      try { input.files = e.dataTransfer.files; } catch (err) { return; }
+      render();
+    });
+  });
+
+  function readFile(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result).split(",")[1] || ""); };
+      r.onerror = function () { reject(r.error); };
+      r.readAsDataURL(file);
+    });
   }
 
   $$("form[data-estimate-form]").forEach(function (form) {
@@ -422,8 +504,10 @@
     var original = button ? button.innerHTML : "";
 
     $$("[required]", form).forEach(function (f) {
-      f.addEventListener(f.type === "checkbox" ? "change" : "blur", function () {
-        if (f.getAttribute("aria-invalid") === "true") validate(form);
+      if (f.type === "file") return; // the upload widget shows its own errors
+      f.addEventListener(/^(checkbox|radio|select-one)$/.test(f.type) ? "change" : "blur", function () {
+        var g = f.type === "radio" ? $('input[name="' + f.name + '"]', form) : f;
+        if (g.getAttribute("aria-invalid") === "true") validate(form);
       });
     });
 
@@ -431,7 +515,14 @@
       e.preventDefault();
       if (!validate(form)) return;
       var data = {};
-      new FormData(form).forEach(function (v, k) { data[k] = typeof v === "string" ? v.trim() : v; });
+      new FormData(form).forEach(function (v, k) {
+        if (typeof v !== "string") return;
+        v = v.trim();
+        data[k] = data[k] ? data[k] + ", " + v : v;
+      });
+      if (!data.name && (data.firstName || data.lastName)) data.name = [data.firstName, data.lastName].filter(Boolean).join(" ");
+      var fileInput = $('input[type="file"]', form);
+      var file = fileInput && fileInput.files && fileInput.files[0];
       data.equityInterest = !!(form.elements.equityInterest && form.elements.equityInterest.checked);
       data.consent = !!(form.elements.consent && form.elements.consent.checked);
       data.page = location.pathname;
@@ -439,20 +530,29 @@
       if (button) { button.setAttribute("aria-busy", "true"); button.innerHTML = '<span class="spinner" aria-hidden="true"></span> Sending…'; }
       status.hidden = true;
 
-      fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
+      (file ? readFile(file).then(function (b64) {
+        data.resumeName = file.name;
+        data.resumeType = file.type || "";
+        data.resumeData = b64;
+      }) : Promise.resolve()).then(function () {
+        return fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (body) { return { ok: res.ok, body: body }; });
       }).then(function (r) {
         if (!r.ok) throw new Error(r.body && r.body.error || "send_failed");
-        track("Estimate form submitted", { page: location.pathname, size: data.projectSize || "n/a", equity: data.equityInterest ? "yes" : "no" });
+        if (data.kind === "careers") track("Job application submitted", { role: data.role || "n/a" });
+        else track("Estimate form submitted", { page: location.pathname, size: data.projectSize || "n/a", equity: data.equityInterest ? "yes" : "no" });
         form.hidden = true;
         status.className = "form-status is-success";
         status.innerHTML = "";
         var h = document.createElement("p");
-        h.innerHTML = "<strong>Thanks — your request is in.</strong>";
+        var strong = document.createElement("strong");
+        strong.textContent = data.kind === "careers" ? "Thanks — your application is in." : "Thanks — your request is in.";
+        h.appendChild(strong);
         var p = document.createElement("p");
         p.textContent = form.getAttribute("data-success") ||
           ("We reply within 2 business days with next steps or questions about your project. A copy of your request is on its way to " + (data.email || "your inbox") + ".");
@@ -464,12 +564,24 @@
         var isCareers = data.kind === "careers";
         var subject = encodeURIComponent((form.getAttribute("data-mail-subject") ? form.getAttribute("data-mail-subject") + " from " : isCareers ? "Job application from " : "Estimate request from ") + (data.name || "website"));
         var lines = [];
+        var done = {};
         $$("input, select, textarea", form).forEach(function (el) {
-          if (!el.name || el.type === "hidden" || el.name === "website" || el.name === "consent" || el.name === "message") return;
-          var label = el.closest(".field") && $("label", el.closest(".field"));
-          var name = label ? label.textContent.replace(/\*|\(optional\)/g, "").trim() : el.name;
-          var value = el.type === "checkbox" ? (el.checked ? "Yes" : "No") : (el.tagName === "SELECT" && el.selectedIndex > 0 ? el.options[el.selectedIndex].text : el.value);
-          if (el.type === "checkbox" && !label) name = "Equity option";
+          if (!el.name || done[el.name] || el.type === "hidden" || el.name === "website" || el.name === "consent" || el.name === "message") return;
+          if (el.type === "file") { done[el.name] = true; lines.push("Résumé: attached to this email"); return; }
+          var wrap = el.closest(".field");
+          var legend = wrap && $("legend", wrap);
+          var label = legend || (wrap && $("label", wrap));
+          var name = label ? label.textContent.replace(/\*|\((optional[^)]*)\)/g, "").trim() : el.name;
+          var value;
+          if (el.type === "radio" || (el.type === "checkbox" && legend)) {
+            done[el.name] = true;
+            value = $$('input[name="' + el.name + '"]', form).filter(function (r) { return r.checked; }).map(function (r) { return r.value; }).join(", ");
+          } else if (el.type === "checkbox") {
+            value = el.checked ? "Yes" : "No";
+            if (!wrap || !$("label:not(.check)", wrap)) name = "Equity option";
+          } else {
+            value = el.tagName === "SELECT" && el.selectedIndex > 0 ? el.options[el.selectedIndex].text : el.value;
+          }
           lines.push(name + ": " + (value || ""));
         });
         var body = encodeURIComponent(lines.join("\n") + "\n\n" + (data.message || ""));
@@ -481,7 +593,7 @@
         a.href = "mailto:" + to + "?subject=" + subject + "&body=" + body;
         a.textContent = "send them by email";
         p.appendChild(a);
-        p.appendChild(document.createTextNode(" or call " + (form.getAttribute("data-fallback-phone") || "us") + "."));
+        p.appendChild(document.createTextNode((file ? " (please attach your résumé)" : "") + " or call " + (form.getAttribute("data-fallback-phone") || "us") + "."));
         status.appendChild(p);
         status.hidden = false;
         status.focus();

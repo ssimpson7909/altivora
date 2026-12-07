@@ -8,12 +8,22 @@
  *   CONTACT_WEBHOOK_URL optional  also POST each request as JSON to a tracker (Google Sheets via Apps Script, Zapier, Make…)
  *
  * No dependencies: uses the fetch() built into Vercel's Node.js runtime.
+ *
+ * Job applications may include a résumé (PDF, DOC or DOCX, up to 3 MB) sent as base64 in the JSON body.
+ * It is checked here and attached to the notification email; it is never stored on the server.
  */
 
 const TO_DEFAULT = "deijay@altivoratechnologies.org";
 const FROM_DEFAULT = "Altivora Technologies <onboarding@resend.dev>";
 
-const LIMITS = { name: 120, email: 200, company: 160, message: 5000, projectSize: 40, budget: 60, timeline: 60, calculator: 400, page: 120, role: 40, location: 120, link: 500, kind: 20, hours: 40 };
+const LIMITS = { name: 120, email: 200, company: 160, message: 5000, projectSize: 40, budget: 60, timeline: 60, calculator: 400, page: 120, role: 40, location: 120, link: 500, kind: 20, hours: 40,
+  firstName: 60, lastName: 60, phone: 30, startDate: 40, education: 80, expertise: 400, source: 60, yesNo: 3, resumeName: 160 };
+const RESUME_MAX_BYTES = 3 * 1024 * 1024;
+const RESUME_TYPES = {
+  pdf: { mime: "application/pdf", magic: [0x25, 0x50, 0x44, 0x46] },                       // %PDF
+  docx: { mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", magic: [0x50, 0x4b, 0x03, 0x04] }, // ZIP
+  doc: { mime: "application/msword", magic: [0xd0, 0xcf, 0x11, 0xe0] },                     // OLE2
+};
 const SIZE_LABELS = { mvp: "Small MVP", mid: "Mid-size SaaS", enterprise: "Enterprise platform", "not-sure": "Not sure yet" };
 const ROLE_LABELS = { "ai-trainer": "AI Trainer" };
 
@@ -28,6 +38,29 @@ function escapeHtml(s) {
 
 function isEmail(s) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) && s.length <= LIMITS.email;
+}
+
+function yesNo(v) {
+  return v === "Yes" || v === "No" ? v : "";
+}
+
+// Returns { attachment } for a valid résumé, { error } otherwise.
+function checkResume(body) {
+  const name = clean(body.resumeName, LIMITS.resumeName).replace(/[\\/:*?"<>|]/g, "_");
+  const b64 = typeof body.resumeData === "string" ? body.resumeData.replace(/\s/g, "") : "";
+  if (!name || !b64) return { error: "required" };
+  const ext = (name.match(/\.([a-z0-9]+)$/i) || [])[1];
+  const type = ext && RESUME_TYPES[ext.toLowerCase()];
+  if (!type) return { error: "type" };
+  if (b64.length > Math.ceil(RESUME_MAX_BYTES / 3) * 4 + 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) return { error: "size" };
+  const buf = Buffer.from(b64, "base64");
+  if (!buf.length || buf.length > RESUME_MAX_BYTES) return { error: "size" };
+  if (!type.magic.every((byte, i) => buf[i] === byte)) return { error: "type" };
+  return { attachment: { filename: name, content: b64, content_type: type.mime }, size: buf.length };
+}
+
+function formatBytes(n) {
+  return n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
 }
 
 async function sendEmail(apiKey, payload) {
@@ -75,8 +108,9 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
+  const fullName = [clean(body.firstName, LIMITS.firstName), clean(body.lastName, LIMITS.lastName)].filter(Boolean).join(" ");
   const data = {
-    name: clean(body.name, LIMITS.name),
+    name: clean(body.name, LIMITS.name) || fullName,
     email: clean(body.email, LIMITS.email),
     company: clean(body.company, LIMITS.company),
     message: clean(body.message, LIMITS.message),
@@ -90,6 +124,13 @@ module.exports = async function handler(req, res) {
     location: clean(body.location, LIMITS.location),
     link: clean(body.link, LIMITS.link),
     hours: clean(body.hours, LIMITS.hours),
+    phone: clean(body.phone, LIMITS.phone),
+    startDate: clean(body.startDate, LIMITS.startDate),
+    education: clean(body.education, LIMITS.education),
+    expertise: clean(body.expertise, LIMITS.expertise),
+    workAuth: yesNo(clean(body.workAuth, LIMITS.yesNo)),
+    adult: yesNo(clean(body.adult, LIMITS.yesNo)),
+    source: clean(body.source, LIMITS.source),
     equityInterest: body.equityInterest === true,
     consent: body.consent === true,
   };
@@ -97,10 +138,18 @@ module.exports = async function handler(req, res) {
   const errors = {};
   if (!data.name) errors.name = "required";
   if (!isEmail(data.email)) errors.email = "invalid";
-  if (!data.message) errors.message = "required";
-  if (!data.consent) errors.consent = "required";
   const isCareers = data.kind === "careers";
+  if (!data.message && !isCareers) errors.message = "required";
+  if (!data.consent) errors.consent = "required";
+  let resume = null;
   if (isCareers) {
+    if (data.phone.replace(/\D/g, "").length < 10) errors.phone = "invalid";
+    if (!data.startDate) errors.startDate = "required";
+    if (!data.education) errors.education = "required";
+    if (!data.workAuth) errors.workAuth = "required";
+    if (!data.adult) errors.adult = "required";
+    resume = checkResume(body);
+    if (resume.error) errors.resume = resume.error;
     if (!ROLE_LABELS[data.role]) errors.role = "required";
     if (!data.hours) errors.hours = "required";
     if (!data.location) errors.location = "required";
@@ -123,10 +172,18 @@ module.exports = async function handler(req, res) {
   const rows = isCareers ? [
     ["Name", data.name],
     ["Email", data.email],
+    ["Phone", data.phone],
     ["Role", roleLabel],
-    ["Weekly availability", data.hours],
     ["Location", data.location],
-    ["LinkedIn / résumé", data.link || "—"],
+    ["LinkedIn", data.link || "—"],
+    ["Résumé", resume && resume.attachment ? `${resume.attachment.filename} (${formatBytes(resume.size)}, attached)` : "—"],
+    ["Weekly availability", data.hours],
+    ["Earliest start", data.startDate],
+    ["Education", data.education],
+    ["Areas of expertise", data.expertise || "—"],
+    ["Authorized to work in the U.S.", data.workAuth],
+    ["18 or older", data.adult],
+    ["How they heard", data.source || "—"],
     ["Submitted from", data.page || "—"],
     ["Submitted at (UTC)", submittedAt],
   ] : [
@@ -142,7 +199,8 @@ module.exports = async function handler(req, res) {
     ["Submitted at (UTC)", submittedAt],
   ];
 
-  const messageLabel = isCareers ? "About the applicant" : "What they want to build";
+  const messageLabel = isCareers ? "Additional information" : "What they want to build";
+  const messageText = data.message || "—";
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#0b1628;line-height:1.5">
       <h2 style="margin:0 0 16px">${isCareers ? "New job application" : "New estimate request"}</h2>
@@ -150,9 +208,9 @@ module.exports = async function handler(req, res) {
         ${rows.map(([k, v]) => `<tr><td style="color:#5b6b82;vertical-align:top;padding-right:16px">${escapeHtml(k)}</td><td><strong>${escapeHtml(v)}</strong></td></tr>`).join("")}
       </table>
       <h3 style="margin:24px 0 8px">${messageLabel}</h3>
-      <p style="white-space:pre-wrap;margin:0">${escapeHtml(data.message)}</p>
+      <p style="white-space:pre-wrap;margin:0">${escapeHtml(messageText)}</p>
     </div>`;
-  const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\n${messageLabel}:\n${data.message}`;
+  const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\n${messageLabel}:\n${messageText}`;
 
   try {
     await sendEmail(apiKey, {
@@ -164,6 +222,7 @@ module.exports = async function handler(req, res) {
         : `Estimate request: ${data.name}${data.company ? ` (${data.company})` : ""} — ${sizeLabel}`,
       html,
       text,
+      ...(resume && resume.attachment ? { attachments: [resume.attachment] } : {}),
     });
   } catch (err) {
     console.error("Failed to send notification email:", err.message);
@@ -183,9 +242,9 @@ module.exports = async function handler(req, res) {
       <p>Thanks for contacting Altivora Technologies. We received your ${escapeHtml(what)} and will reply within <strong>${replyWithin}</strong>.</p>
       <p style="margin-top:24px;color:#5b6b82">A copy of what you sent:</p>
       <table cellpadding="4" style="border-collapse:collapse;font-size:14px">
-        ${rows.slice(0, isCareers ? 6 : 7).map(([k, v]) => `<tr><td style="color:#5b6b82;padding-right:16px">${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`).join("")}
+        ${(isCareers ? rows.slice(0, -2) : rows.slice(0, 7)).map(([k, v]) => `<tr><td style="color:#5b6b82;padding-right:16px">${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`).join("")}
       </table>
-      <p style="white-space:pre-wrap;font-size:14px;background:#f6f8fb;padding:12px;border-radius:8px">${escapeHtml(data.message)}</p>
+      <p style="white-space:pre-wrap;font-size:14px;background:#f6f8fb;padding:12px;border-radius:8px">${escapeHtml(messageText)}</p>
       <p>If anything changes, just reply to this email.</p>
       <p style="color:#5b6b82;font-size:13px">Altivora Technologies LLC · 418 Broadway, Ste N, Albany, NY 12207 · (315) 531-0570</p>
     </div>`;
@@ -206,7 +265,7 @@ module.exports = async function handler(req, res) {
       fetch(process.env.CONTACT_WEBHOOK_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, projectSizeLabel: isCareers ? "" : sizeLabel, roleLabel, submittedAt }),
+        body: JSON.stringify({ ...data, projectSizeLabel: isCareers ? "" : sizeLabel, roleLabel, resumeFile: resume && resume.attachment ? resume.attachment.filename : "", submittedAt }),
       }).catch((err) => console.error("Tracker webhook failed:", err.message))
     );
   }

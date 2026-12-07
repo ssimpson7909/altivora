@@ -51,7 +51,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.send_error(404)
         length = int(self.headers.get("Content-Length", 0))
         data = json.loads(self.rfile.read(length) or b"{}")
-        print("\n[mock /api/contact]", json.dumps(data, indent=2))
+        shown = dict(data)
+        if shown.get("resumeData"):
+            shown["resumeData"] = f"<{len(shown['resumeData'])} base64 chars>"
+        print("\n[mock /api/contact]", json.dumps(shown, indent=2))
         fail = os.environ.get("MOCK_FAIL") == "1"
         body = json.dumps({"error": "not_configured"} if fail else {"ok": True}).encode()
         self.send_response(503 if fail else 200)

@@ -99,6 +99,7 @@ def worked(hours):
 ICONS = {
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
     "check": '<path d="M20 6 9 17l-5-5"/>',
+    "upload": '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
     "tag": '<path d="M12.6 2.6a2 2 0 0 0-1.4-.6H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.8 8.8a2 2 0 0 0 2.8 0l7.2-7.2a2 2 0 0 0 0-2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
     "sparkles": '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
     "shield": '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
@@ -269,31 +270,101 @@ def form_html(variant):
 
 
 HOURS_OPTIONS = ["10–20 hours per week", "20–30 hours per week", "30–40 hours per week"]
+START_OPTIONS = ["Immediately", "Within 2 weeks", "Within 1 month", "In more than 1 month"]
+EDUCATION_OPTIONS = ["High school diploma or GED", "Some college", "Associate degree", "Bachelor's degree", "Master's degree", "Doctorate or professional degree (PhD, JD, MD)"]
+EXPERTISE_OPTIONS = ["Healthcare or medicine", "Law", "Finance or accounting", "Education or teaching", "Science or math", "Software or coding", "Writing or editing", "A language other than English"]
+SOURCE_OPTIONS = ["LinkedIn", "Indeed", "Google search", "Referred by someone", "Other"]
+
+
+def _options(placeholder, values):
+    return f'<option value="">{esc(placeholder)}</option>' + "".join(
+        f'<option value="{esc(v)}">{esc(v)}</option>' for v in values)
+
+
+def _yes_no(name, question):
+    return f"""<fieldset class="field choice-group">
+          <legend class="label">{question}<span class="req" aria-hidden="true">*</span></legend>
+          <div class="radio-row">
+            <label class="check"><input id="f-{name}" type="radio" name="{name}" value="Yes" required><span>Yes</span></label>
+            <label class="check"><input type="radio" name="{name}" value="No" required><span>No</span></label>
+          </div>
+        </fieldset>"""
 
 
 def careers_form_html():
-    hours_opts = '<option value="">Choose your availability</option>' + "".join(
-        f'<option value="{esc(h)}">{esc(h)}</option>' for h in HOURS_OPTIONS)
-    return f"""<form class="form" data-estimate-form novalidate data-fallback-email="{SITE['email']}" data-fallback-phone="{SITE['phone']}"
+    req = '<span class="req" aria-hidden="true">*</span>'
+    expertise = "".join(
+        f'<label class="check"><input type="checkbox" name="expertise" value="{esc(v)}"><span>{esc(v)}</span></label>'
+        for v in EXPERTISE_OPTIONS)
+    return f"""<form class="form form-apply" data-estimate-form novalidate data-fallback-email="{SITE['email']}" data-fallback-phone="{SITE['phone']}"
       data-mail-subject="Job application: AI Trainer"
-      data-success="Thanks for applying. We read every application and reply within 5 business days. A copy of your application is on its way to your inbox.">
+      data-success="Thanks for applying. We review every application and reply within 5 business days. A copy of your application is on its way to your inbox.">
       <input type="hidden" name="kind" value="careers">
       <input type="hidden" name="role" value="ai-trainer">
-      <div class="form-row form-row-2">
-        <div class="field"><label for="f-name">Full name<span class="req" aria-hidden="true">*</span></label><input id="f-name" name="name" type="text" autocomplete="name" maxlength="120" required></div>
-        <div class="field"><label for="f-email">Email<span class="req" aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+
+      <div class="form-section">
+        <h3 class="form-section-title"><span>1</span> Personal information</h3>
+        <div class="form-row form-row-2">
+          <div class="field"><label for="f-first">First name{req}</label><input id="f-first" name="firstName" type="text" autocomplete="given-name" maxlength="60" required></div>
+          <div class="field"><label for="f-last">Last name{req}</label><input id="f-last" name="lastName" type="text" autocomplete="family-name" maxlength="60" required></div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="field"><label for="f-email">Email{req}</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+          <div class="field"><label for="f-phone">Phone{req}</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required placeholder="(555) 123-4567"></div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="field"><label for="f-location">City and state{req}</label><input id="f-location" name="location" type="text" autocomplete="address-level2" maxlength="120" required placeholder="e.g. Albany, NY"></div>
+          <div class="field"><label for="f-link">LinkedIn profile <span class="opt">(optional)</span></label><input id="f-link" name="link" type="url" inputmode="url" maxlength="300" placeholder="https://linkedin.com/in/yourname"></div>
+        </div>
       </div>
-      <div class="form-row form-row-2">
-        <div class="field"><label for="f-hours">Weekly availability<span class="req" aria-hidden="true">*</span></label><select id="f-hours" name="hours" required>{hours_opts}</select></div>
-        <div class="field"><label for="f-location">City and state<span class="req" aria-hidden="true">*</span></label><input id="f-location" name="location" type="text" autocomplete="address-level2" maxlength="120" required placeholder="e.g. Albany, NY"></div>
+
+      <div class="form-section">
+        <h3 class="form-section-title"><span>2</span> Résumé</h3>
+        <div class="field">
+          <span class="label" id="f-resume-label">Résumé or CV{req}</span>
+          <div class="dropzone" data-dropzone>
+            <input id="f-resume" class="dropzone-input" name="resume" type="file" required aria-labelledby="f-resume-label" aria-describedby="f-resume-hint"
+              accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-max-bytes="3145728">
+            <label for="f-resume" class="dropzone-label" data-dropzone-empty>
+              <span class="dropzone-icon" aria-hidden="true">{icon("upload")}</span>
+              <span><strong>Upload a file</strong> or drag and drop it here</span>
+              <span class="dropzone-hint" id="f-resume-hint">PDF, DOC or DOCX, up to 3 MB</span>
+            </label>
+            <div class="dropzone-file" data-dropzone-file hidden>
+              <span class="dropzone-icon" aria-hidden="true">{icon("file")}</span>
+              <span class="dropzone-meta"><strong data-dropzone-name></strong><span data-dropzone-size></span></span>
+              <button type="button" class="btn btn-outline btn-sm" data-dropzone-remove>Remove</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="field"><label for="f-link">LinkedIn or résumé link <span class="opt">(optional)</span></label><input id="f-link" name="link" type="url" inputmode="url" maxlength="300" placeholder="https://"></div>
-      <div class="field"><label for="f-message">Tell us about yourself<span class="req" aria-hidden="true">*</span></label><textarea id="f-message" name="message" rows="5" maxlength="5000" required placeholder="Your education and work background, subjects you know well, any languages or coding skills, and any experience with AI tools or data labeling."></textarea></div>
-      <div class="field check-wrap"><label class="check"><input id="f-consent" type="checkbox" name="consent" required><span>I agree that Altivora may use these details to review my application, as described in the <a href="/privacy#applicants">Privacy Policy</a>.<span class="req" aria-hidden="true">*</span></span></label></div>
+
+      <div class="form-section">
+        <h3 class="form-section-title"><span>3</span> Experience and availability</h3>
+        <div class="form-row form-row-2">
+          <div class="field"><label for="f-hours">Weekly availability{req}</label><select id="f-hours" name="hours" required>{_options("Choose hours", HOURS_OPTIONS)}</select></div>
+          <div class="field"><label for="f-start">Earliest start date{req}</label><select id="f-start" name="startDate" required>{_options("Choose a start", START_OPTIONS)}</select></div>
+        </div>
+        <div class="field"><label for="f-education">Highest level of education{req}</label><select id="f-education" name="education" required>{_options("Choose one", EDUCATION_OPTIONS)}</select></div>
+        <fieldset class="field choice-group">
+          <legend class="label">Areas of expertise <span class="opt">(optional, choose any)</span></legend>
+          <div class="check-grid">{expertise}</div>
+        </fieldset>
+      </div>
+
+      <div class="form-section">
+        <h3 class="form-section-title"><span>4</span> A few questions</h3>
+        {_yes_no("workAuth", "Are you legally authorized to work in the United States?")}
+        {_yes_no("adult", "Are you 18 years of age or older?")}
+        <div class="field"><label for="f-source">How did you hear about this role? <span class="opt">(optional)</span></label><select id="f-source" name="source">{_options("Choose one", SOURCE_OPTIONS)}</select></div>
+        <div class="field"><label for="f-message">Anything else you'd like us to know? <span class="opt">(optional)</span></label><textarea id="f-message" name="message" rows="4" maxlength="3000" placeholder="For example, relevant experience with AI tools, data labeling, editing or teaching."></textarea></div>
+      </div>
+
+      <div class="field check-wrap"><label class="check"><input id="f-consent" type="checkbox" name="consent" required><span>I confirm the information I've provided is accurate, and I agree that Altivora may use it and my résumé to review my application, as described in the <a href="/privacy#applicants">Privacy Policy</a>.<span class="req" aria-hidden="true">*</span></span></label></div>
       <div class="hp-field" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
       <input type="hidden" name="startedAt" value="">
-      <div><button type="submit" class="btn btn-primary">Send application {icon("arrow")}</button></div>
-      <p class="fine mb-0">We reply to every application within 5 business days.</p>
+      <div><button type="submit" class="btn btn-primary">Submit application {icon("arrow")}</button></div>
+      <p class="fine mb-0">Fields marked <span class="req">*</span> are required. We reply to every application within 5 business days.</p>
     </form>
     <div class="form-status" data-form-status tabindex="-1" role="status" hidden></div>"""
 
